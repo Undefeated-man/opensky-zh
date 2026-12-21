@@ -1,0 +1,18 @@
+{
+  "opensky_app": "/Applications/Opensky.app",
+  "speech_engine": "whisper",
+  "speech_python": "~/Library/Application Support/OpenskyZhModels/venv/bin/python",
+  "model_directory": "~/Library/Application Support/OpenskyZhModels",
+  "whisper_model": "",
+  "whisper_prompt": "",
+  "speech_idle_seconds": 180,
+  "video_followup_seconds": 50,
+  "app_aliases": {},
+  "codex_enabled": false,
+  "codex_cli": "~/.local/bin/codex",
+  "codex_screenshots": false,
+  "codex_app_lookup": false,
+  "codex_suggest_actions": false,
+  "experimental_messages": false,
+  "chrome_pilot_cli": ""
+}

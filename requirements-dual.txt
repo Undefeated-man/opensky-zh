@@ -1,0 +1,3 @@
+mlx-qwen3-asr==0.4.4
+sherpa-onnx==2.0.4
+numpy==2.5.5

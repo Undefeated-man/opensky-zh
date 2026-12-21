@@ -1,0 +1,390 @@
+[
+  {
+    "spoken": "在哔哩哔哩搜索猫咪的视频并播放",
+    "expected": [
+      "video",
+      "B站",
+      "猫咪",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "在閉離閉離搜索貿易的視頻並播放",
+      "parsed": [
+        "invalid",
+        "未匹配到本地指令，请说清应用和要做的事。"
+      ],
+      "passed": false
+    },
+    "dual": {
+      "transcript": "在哔哩哔哩搜索《猫咪的视频》并播放。",
+      "parsed": [
+        "video",
+        "B站",
+        "猫咪",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在哔哩哔哩搜索猫咪的视频",
+    "expected": [
+      "video",
+      "B站",
+      "猫咪",
+      false,
+      1
+    ],
+    "whisper": {
+      "transcript": "在閉禮閉禮搜索貿易的視頻",
+      "parsed": [
+        "invalid",
+        "未匹配到本地指令，请说清应用和要做的事。"
+      ],
+      "passed": false
+    },
+    "dual": {
+      "transcript": "在哔哩哔哩搜索猫咪的视频。",
+      "parsed": [
+        "video",
+        "B站",
+        "猫咪",
+        false,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在抖音搜索猫咪的视频并播放",
+    "expected": [
+      "video",
+      "抖音",
+      "猫咪",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "在抖音搜索貓咪的視頻並播放",
+      "parsed": [
+        "video",
+        "抖音",
+        "貓咪",
+        true,
+        1
+      ],
+      "passed": false
+    },
+    "dual": {
+      "transcript": "在抖音搜索《猫咪的视频》，并播放。",
+      "parsed": [
+        "video",
+        "抖音",
+        "猫咪",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在抖音搜索猫咪的视频",
+    "expected": [
+      "video",
+      "抖音",
+      "猫咪",
+      false,
+      1
+    ],
+    "whisper": {
+      "transcript": "再抖音搜索貓咪的視頻",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "在抖音搜索《猫咪的视频》。",
+      "parsed": [
+        "video",
+        "抖音",
+        "猫咪",
+        false,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "第二个就好",
+    "expected": [
+      "pick",
+      2
+    ],
+    "whisper": {
+      "transcript": "第二個就好",
+      "parsed": [
+        "pick",
+        2
+      ],
+      "passed": true
+    },
+    "dual": {
+      "transcript": "第二个就好。",
+      "parsed": [
+        "pick",
+        2
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在 B 站搜一下西湖日出的视频",
+    "expected": [
+      "video",
+      "B站",
+      "西湖日出",
+      false,
+      1
+    ],
+    "whisper": {
+      "transcript": "在,比,戰鬥一下西湖日出的視頻。",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "在B站搜一下《西湖日出》的视频。",
+      "parsed": [
+        "video",
+        "B站",
+        "西湖日出",
+        false,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在抖音搜一下西湖日出的视频",
+    "expected": [
+      "video",
+      "抖音",
+      "西湖日出",
+      false,
+      1
+    ],
+    "whisper": {
+      "transcript": "在抖音搜一下西湖日出的視頻",
+      "parsed": [
+        "video",
+        "抖音",
+        "西湖日出",
+        false,
+        1
+      ],
+      "passed": true
+    },
+    "dual": {
+      "transcript": "在抖音搜一下《西湖日出》的视频。",
+      "parsed": [
+        "video",
+        "抖音",
+        "西湖日出",
+        false,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "打开 B 站并找猫咪的视频播放",
+    "expected": [
+      "video",
+      "B站",
+      "猫咪",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "打開,B 占病找貓咪的視頻播放",
+      "parsed": [
+        "invalid",
+        "未调用 Codex。没有匹配到明确的应用名。"
+      ],
+      "passed": false
+    },
+    "dual": {
+      "transcript": "打开《B站》并找《猫咪的视频》播放。",
+      "parsed": [
+        "video",
+        "B站",
+        "猫咪",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在抖音搜西湖日出的视频然后播放",
+    "expected": [
+      "video",
+      "抖音",
+      "西湖日出",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "在抖音搜西湖日出的視頻然後播放。",
+      "parsed": [
+        "video",
+        "抖音",
+        "西湖日出",
+        true,
+        1
+      ],
+      "passed": true
+    },
+    "dual": {
+      "transcript": "在抖音搜《西湖日出》的视频，然后播放。",
+      "parsed": [
+        "video",
+        "抖音",
+        "西湖日出",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "在 B 站搜西湖日出的视频然后播放",
+    "expected": [
+      "video",
+      "B站",
+      "西湖日出",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "在,B,戰鬆西湖日出的視頻然後播放。",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "在B站搜《西湖日出》的视频，然后播放。",
+      "parsed": [
+        "video",
+        "B站",
+        "西湖日出",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "贾维斯，帮我在 B 站搜索熊猫的视频",
+    "expected": [
+      "video",
+      "B站",
+      "熊猫",
+      false,
+      1
+    ],
+    "whisper": {
+      "transcript": "假为私,帮我在,逼,占搜索熊猫的视频。",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "贾维斯，帮我在B站搜索熊猫的视频。",
+      "parsed": [
+        "video",
+        "B站",
+        "熊猫",
+        false,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "贾维斯，帮我在抖音搜索熊猫的视频",
+    "expected": [
+      "video",
+      "抖音",
+      "熊猫",
+      false,
+      1
+    ],
+    "whisper": {
+      "transcript": "假为私,帮我在抖音搜索熊猫的视频。",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "贾维斯，帮我在抖音搜索熊猫的视频。",
+      "parsed": [
+        "video",
+        "抖音",
+        "熊猫",
+        false,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "贾维斯，在抖音搜索黄山日出的视频并播放",
+    "expected": [
+      "video",
+      "抖音",
+      "黄山日出",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "假維斯,在抖音搜索黃山日出的視頻並播放。",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "贾维斯在抖音搜索黄山日出的视频，并播放。",
+      "parsed": [
+        "video",
+        "抖音",
+        "黄山日出",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  },
+  {
+    "spoken": "贾维斯，在 B 站搜索黄山日出的视频并播放",
+    "expected": [
+      "video",
+      "B站",
+      "黄山日出",
+      true,
+      1
+    ],
+    "whisper": {
+      "transcript": "架为司,在,B,占搜索黄山日出的视频并播放。",
+      "parsed": null,
+      "passed": false
+    },
+    "dual": {
+      "transcript": "贾维斯在B站搜索《黄山日出》的视频，并播放。",
+      "parsed": [
+        "video",
+        "B站",
+        "黄山日出",
+        true,
+        1
+      ],
+      "passed": true
+    }
+  }
+]
