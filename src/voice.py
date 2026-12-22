@@ -30,13 +30,19 @@ LIMIT = 5 * 1024 * 1024
 
 def command(text):
     # The macOS ARM64 wheel declaration in 0.9.7 loses its first delta.
-    # Only rewrite a *complete* navigation command. Dictation/negation/AI go unchanged.
+    # Only rewrite a complete launch or navigation command. Dictation/negation/AI go unchanged.
     name = clean(text)
     if not name or name == clean(VOCAB):
         return ""
     a = local(text)
-    if a is None:
+    if a is None or a["action"] == "open":
         parsed = daily.parse(text)
+        if parsed == ("app", "浏览器"):
+            # Chrome has an exact native command. The generic Opensky
+            # "open browser" shortcut would force Safari on macOS.
+            return "打开 Chrome" if daily.chrome_is_default() else "打开浏览器"
+        if parsed == ("app", "chrome"):
+            return "打开 Chrome"
         if parsed and parsed[0] == "key":
             a = parsed[1]
     if a and a["action"] == "scroll":
@@ -130,6 +136,19 @@ class Engine:
         raise RuntimeError("local speech offline")
 
     def transcribe(self, wav, language):
+        text = self.decode(wav, language, VOCAB)
+        guess = daily.browser_guess(text) if language == "zh" else None
+        if guess:
+            # Supply vocabulary only, never a complete launch instruction.
+            second = self.decode(
+                wav,
+                language,
+                "浏览器，Chrome，谷歌浏览器，Google Chrome，Safari，计算器，打开，切换，滚动。",
+            )
+            text = daily.confirm_browser(guess, second)
+        return command(text)
+
+    def decode(self, wav, language, hint):
         self.start()
         boundary = "osvoice" + secrets.token_hex(20)
         sep = ("--" + boundary + "\r\nContent-Disposition: form-data; name=").encode()
@@ -142,13 +161,13 @@ class Engine:
             "response_format": "json",
             "language": language,
         }
-        if language == "zh" and VOCAB:
-            fields["prompt"] = VOCAB
+        if language == "zh" and hint:
+            fields["prompt"] = hint
         for k, v in fields.items():
             parts.append(sep + ('"' + k + '"\r\n\r\n' + v + "\r\n").encode())
         parts.append(("--" + boundary + "--\r\n").encode())
         text = self.call("/inference", b"".join(parts), boundary)["text"].strip()
-        return command(text)
+        return text
 
 
 def parse(typ, body):

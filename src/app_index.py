@@ -16,7 +16,7 @@ FINDER = Path("/System/Library/CoreServices/Finder.app")
 CACHE = ROOT / "applications.json"
 # macOS system app Chinese names may live in the sealed OS locale cache.
 EXTRA = {
-    "Safari": "浏览器|苹果浏览器|Safari浏览器",
+    "Safari": "苹果浏览器|Safari浏览器",
     "Finder": "访达|访答|文件管理器",
     "Calendar": "日历|日程",
     "Calculator": "计算器|计算机",
@@ -145,6 +145,8 @@ def rebuild():
         if ident in records:
             continue
         names = set(item["names"]) | {p.stem}
+        if item["id"] == "com.google.Chrome":
+            names.update(("Chrome", "Google Chrome"))
         for label in list(names):
             if label in EXTRA:
                 names.update(EXTRA[label].split("|"))
@@ -185,14 +187,37 @@ def index():
 
 def lookup(name, refresh=False):
     k = key(name)
-    hits = index().get(k, [])
+    browser = None
+    if k == "浏览器" and not any(
+        key(alias) == k for aliases in CONFIG.app_aliases.values() for alias in aliases
+    ):
+        try:
+            browser = native("default-browser")["path"]
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+            return []
+        if not browser:
+            return []
+
+    def matches():
+        table = index()
+        if browser is None:
+            return table.get(k, [])
+        # Resolve only Safari's approved system link. Launch only indexed bundles.
+        return [
+            x
+            for x in _data["apps"]
+            if x["path"] == browser
+            or (x["path"] == "/Applications/Safari.app" and str(Path(x["path"]).resolve()) == browser)
+        ]
+
+    hits = matches()
     if hits and all(Path(x["path"]).is_dir() for x in hits):
         return hits
     if refresh and (
         snapshot() != _data.get("roots") or time.time() - _data.get("built", 0) > 3600 or hits
     ):
         rebuild()
-        return index().get(k, [])
+        return matches()
     return []
 
 

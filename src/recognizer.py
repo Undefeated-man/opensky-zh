@@ -15,6 +15,10 @@ os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_P
 HINT = "贾维斯，Opensky，Codex，微信，飞书，抖音，B站，哔哩哔哩，剪映，词典，访达，百度网盘，QQ音乐，计算器，浏览器，打开，搜索，播放，滚动，标签页，屏幕，消息。"
 
 
+# Only a plausible mixed-language launch gets this vocabulary on pass two.
+BROWSER_HINT = HINT.replace("浏览器，", "浏览器，谷歌浏览器，Google Chrome，Chrome，")
+
+
 def decode_pcm(raw):
     import numpy as np
 
@@ -102,6 +106,9 @@ def combine(first, second):
         return "本机取消操作"
     if rules.SENSITIVE.search(b) or rules.REVOKE.search(b):
         return "本机取消操作"
+    guess = daily.browser_guess(first)
+    if guess:
+        return daily.confirm_browser(guess, second)
     paired = agreement(first, second)
     if paired:
         return paired
@@ -193,14 +200,36 @@ class Recognizer:
         else:
             raise ValueError("Unknown speech model")
 
-    def raw_text(self, wav):
+    def raw_text(self, wav, hint=HINT, pad=False):
         self.start()
         if self.model == "dual":
             first = self.fast.raw_text(wav)
             if immediate(first):
                 return first
-            return combine(first, self.full.raw_text(wav))
+            if daily.browser_guess(first):
+                return combine(first, self.full.raw_text(wav, hint=BROWSER_HINT))
+            result = combine(first, self.full.raw_text(wav))
+            # The streaming client may submit a short name after just 120 ms
+            # of quiet. Retry only an unresolved launch, never a veto, a real
+            # app or a successful command. Synthetic silence adds no timer.
+            if (
+                result in ("", "本机未确认指令")
+                and len(wav) <= 64044
+                and re.fullmatch(r"(?:打开|要开|启动|开启)[a-z0-9一-龥]{0,8}", rules.clean(first))
+                and not rules.REVOKE.search(rules.clean(first))
+                and not rules.SENSITIVE.search(rules.clean(first))
+            ):
+                retry = self.fast.raw_text(wav, pad=True)
+                guess = daily.browser_guess(retry)
+                if guess:
+                    second = self.full.raw_text(wav, hint=BROWSER_HINT, pad=True)
+                    return daily.confirm_browser(guess, second)
+            return result
         data = decode_pcm(wav)
+        if pad:
+            import numpy as np
+
+            data = np.pad(data, (0, 6400))  # 400 ms at 16 kHz
         if self.model == "sense":
             s = self.rec.create_stream()
             s.accept_waveform(16000, data)
@@ -210,9 +239,14 @@ class Recognizer:
             text = self.rec.transcribe(
                 data,
                 language="Chinese",
-                context=HINT,
+                context=hint,
                 max_new_tokens=min(512, max(80, int(len(data) / 16000 * 13))),
             ).text
+        if self.model == "qwen":
+            # Low-confidence speech sometimes echoes the last part of the vocabulary.
+            words = rules.clean(text)
+            if len(words) >= 10 and rules.clean(hint).endswith(words):
+                return ""
         return text.strip()
 
     def transcribe(self, wav, language):

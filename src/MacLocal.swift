@@ -91,6 +91,11 @@ func scan() -> [[String: Any]] {
 switch CommandLine.arguments.last {
 case "apps":
   try output(scan())
+case "default-browser":
+  // Query Launch Services only. This URL is never opened.
+  let url = URL(string: "https://example.invalid/")!
+  let app = NSWorkspace.shared.urlForApplication(toOpen: url)
+  try output(["path": app?.resolvingSymlinksInPath().path ?? ""])
 case "front":
   try output(foreground())
 case "ocr", "title":

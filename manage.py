@@ -119,8 +119,10 @@ def check(cfg):
         "· Codex",
         "开启" if cfg.codex_enabled else "关闭",
     )
-    if version != "0.9.7":
-        print("提示：仅在 Opensky 0.9.7 上验证过，请先做隔离测试。")
+    if version == "0.9.9":
+        print("此版本已验证隔离安装和本机语音。桌面选片等行为请单独确认。")
+    elif version != "0.9.7":
+        print("当前版本尚未验证，请先做隔离测试。")
     if not cfg.whisper.is_file():
         raise ValueError("未找到 Whisper 模型")
     if cfg.codex_enabled:
@@ -277,6 +279,24 @@ def start(layout):
     except BaseException:
         stop(layout, started)
         raise
+
+
+def using_bundled_speech():
+    """Positive evidence of a bypass, without inspecting process environments."""
+    parents = subprocess.run(
+        ["/usr/bin/pgrep", "-u", str(os.getuid()), "-x", "Opensky"],
+        capture_output=True,
+        text=True,
+    )
+    if parents.returncode == 1:
+        return False
+    parents.check_returncode()
+    pids = ",".join(parents.stdout.split())
+    child = subprocess.run(["/usr/bin/pgrep", "-P", pids, "-x", "whisper-server"], capture_output=True)
+    if child.returncode == 1:
+        return False
+    child.check_returncode()
+    return True
 
 
 def health(layout):
@@ -528,6 +548,11 @@ def main():
         if not all(map(registered, home.labels)):
             raise RuntimeError("服务未注册")
         health(home)
+        if using_bundled_speech():
+            raise RuntimeError(
+                "两个本机服务可用，但正在运行的 Opensky 使用了自带语音。"
+                "请先从菜单退出 Opensky，再从「Opensky 中文启动器」打开。"
+            )
         print("两个本机服务可用，未发起模型请求")
         return
     if action in ("install", "configure", "uninstall"):

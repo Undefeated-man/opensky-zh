@@ -129,6 +129,8 @@ class Routines:
         if kind == "app":
             name = task[1]
             matches = apps.lookup(name, refresh=True)
+            if not matches and name in ("浏览器", "chrome"):
+                return stop("本机没有找到对应的浏览器，请检查默认浏览器或 Chrome 的安装位置。")
             if not matches:
                 site = daily.SITES.get(name)
                 if site in desktop_video.HOME:

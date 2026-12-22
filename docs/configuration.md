@@ -33,6 +33,14 @@
 | `chrome_pilot_cli` | 默认空。可选已有的 Chrome 随行 CLI 路径，仅供缺少视频客户端时的网页选片使用。没有配置时仍可打开网页搜索 |
 | `experimental_messages` | 默认关闭。原型仅做过模拟聊天场景测试。打开后可能搜索联系人、填写内容、在确认后提议发送。请勿用于真实敏感消息 |
 
+### 浏览器口令
+
+“打开浏览器”会查询 macOS 当前用来打开 HTTPS 链接的应用。查询只在本机完成，不访问测试网址，也不更改默认浏览器。若已用 `app_aliases` 给某款应用配置了“浏览器”这个别名，优先使用显式配置。多款应用共用该别名时停止。
+
+“打开 Chrome”“打开谷歌浏览器”指定 Google Chrome。默认浏览器也是 Chrome 时，两类口令都可以直接走 Opensky 的本机快捷操作，悬浮条可能统一显示“打开 Chrome”。明确说“打开 Safari”仍会打开 Safari。
+
+纠错只匹配完整的启动口令。像“流览器”这类近音可以直接修正，“流冷气”需要本机再次识别并确认目标。没有确认就停止。普通听写、搜索内容和否定句不会套用这些替换。浏览器目标不明确或未找到时，不通过 Codex 猜测。
+
 ### 可选的 Codex 连接
 
 先检查 `command -v codex` 和 `codex login status`。适配器只接受能识别为 ChatGPT 登录的本机 CLI。查看 [OpenAI 认证说明](https://developers.openai.com/codex/auth/)和[账户用量说明](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)。需自行确认当前账号有权使用目标模型，CLI 也支持相关参数。

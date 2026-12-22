@@ -2,6 +2,7 @@
 
 import json
 import plistlib
+import subprocess
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -18,6 +19,21 @@ from settings import Settings, read_config
 
 
 class ConfigTests(unittest.TestCase):
+    def test_doctor_checks_only_children_of_running_opensky(self):
+        running = subprocess.CompletedProcess([], 0, "42\n")
+        found = subprocess.CompletedProcess([], 0)
+        absent = subprocess.CompletedProcess([], 1)
+        with patch("manage.subprocess.run", return_value=absent) as run:
+            self.assertFalse(manage.using_bundled_speech())
+            run.assert_called_once()
+        with patch("manage.subprocess.run", side_effect=[running, found]) as run:
+            self.assertTrue(manage.using_bundled_speech())
+            self.assertEqual(
+                run.call_args.args[0], ["/usr/bin/pgrep", "-P", "42", "-x", "whisper-server"]
+            )
+        with patch("manage.subprocess.run", side_effect=[running, absent]):
+            self.assertFalse(manage.using_bundled_speech())
+
     def test_shipped_examples_are_offline(self):
         for filename in ("config.example.json", "config.dual.json"):
             cfg = read_config(manage.HERE / filename)

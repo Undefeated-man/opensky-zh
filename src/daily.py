@@ -134,6 +134,78 @@ def trimmed(s):
     return s.strip(TRIM + '《》「」『』“”"‘’')
 
 
+# These substitutions are valid only for the entire target of an app launch.
+# A short or ambiguous sound needs independent confirmation from the audio.
+BROWSER_NAMES = {
+    **dict.fromkeys(
+        (
+            "浏览器",
+            "默认浏览器",
+            "系统浏览器",
+            "系统默认浏览器",
+            "流览器",
+            "流滥器",
+            "浏揽器",
+            "流揽器",
+            "浏览气",
+            "流览气",
+        ),
+        "浏览器",
+    ),
+    **dict.fromkeys(
+        (
+            "chrome",
+            "googlechrome",
+            "goglechrome",
+            "谷歌chrome",
+            "chrome浏览器",
+            "googlechrome浏览器",
+            "谷歌浏览器",
+            "谷歌流览器",
+            "谷歌流滥器",
+            "谷歌浏览气",
+            "克罗姆",
+            "克洛姆",
+            "谷歌克罗姆",
+            "谷歌克洛姆",
+        ),
+        "chrome",
+    ),
+}
+UNCLEAR_BROWSER = {
+    **dict.fromkeys(("流冷气", "流来气", "流來气", "流暖气", "流来器", "流暖器"), "浏览器"),
+    **dict.fromkeys(("show", "showmer", "mer", "锁om", "鎖om", "克隆", "克龙", "克朗"), "chrome"),
+}
+
+
+def browser_guess(text):
+    s = clean(text.translate(FOLD))
+    s = POLITE.sub("", JARVIS.sub("", s, count=1), count=1)
+    m = re.fullmatch(r"(?:打开|要开|开启|启动)(.{1,8})", s)
+    if m and m[1] in UNCLEAR_BROWSER and not apps.lookup(m[1]):
+        return UNCLEAR_BROWSER[m[1]]
+
+
+def chrome_is_default():
+    default = apps.lookup("浏览器")
+    return (
+        len(default) == 1
+        and default[0].get("id") == "com.google.Chrome"
+        and default == apps.lookup("chrome")
+    )
+
+
+def confirm_browser(guess, second):
+    # A generic second reading can confirm Chrome only if both would open
+    # the same indexed installation. Never reinterpret an unrelated app.
+    task = parse(second)
+    if task == ("app", guess):
+        return "打开" + guess
+    if guess == "chrome" and task == ("app", "浏览器") and chrome_is_default():
+        return "打开chrome"
+    return "应用名称未确认"
+
+
 def parse_message(t, raw):
     """Extract by offsets, keeping punctuation, case and original script in dictated text."""
     prefix = re.match(
@@ -429,6 +501,9 @@ def parse(text):
         ):
             return ("invalid", "请只说要打开的软件名。")
         s = "打开" + reverse[1]
+    # 要开 is an affirmative verb here, never a general fuzzy match for 打开.
+    if s.startswith("要开") and s[2:] in BROWSER_NAMES:
+        return ("app", BROWSER_NAMES[s[2:]])
     launch = re.fullmatch(
         OPEN
         + r"(?:一下|我的|一个)?(.{1,40}?)(?:(?:这个)?(?:应用程序|软件|客户端|应用|app))?(?:一下)?(?:吧|呗|好吗|好不好|就好)?",
@@ -436,6 +511,12 @@ def parse(text):
     )
     if launch:
         name = launch[1]
+        if name in BROWSER_NAMES:
+            return ("app", BROWSER_NAMES[name])
+        if name in ("冷气", "暖气", "空调"):
+            return ("invalid", "未匹配到本机应用，未调用 Codex。")
+        if name in UNCLEAR_BROWSER and not apps.lookup(name):
+            return ("invalid", "没听清应用名，请说“打开浏览器”或“打开谷歌浏览器”。")
         if name in SPOKEN_BILI:
             name = "b站"
         if "地上" in name:
