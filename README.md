@@ -1,6 +1,7 @@
 # Opensky 中文启动器
 
 在 Apple Silicon Mac 上用普通话控制 [Opensky](https://github.com/saadkamal/opensky)。先说“在 B 站搜西湖日出的视频”，看完结果，再说“第二个就好”。
+> 第一次用？[打开《Opensky 中文启动器 · 保姆级安装与上手完整笔记》](docs/Opensky中文启动器-保姆级安装教程笔记.pdf)（PDF，5 页）
 
 这是独立维护的社区适配器。**中文识别和日常口令在本机处理，默认关闭 Codex**。不用改原版应用包，也不用提供 API Key。搜索和播放仍要访问视频平台。使用 Codex 需要另行配置。
 
