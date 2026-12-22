@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "src"
 sys.path.insert(0, str(SOURCE))
 from models import prepare  # noqa: E402
+from session_agent import LoginItem  # noqa: E402
 from settings import APP_ID, LAUNCHER_NAME, STATE, Settings, read_config  # noqa: E402
 
 PREFIX = "local.opensky.zh"
@@ -73,6 +74,10 @@ class Layout:
     def labels(self):
         return (self.prefix + ".bridge", self.prefix + ".speech")
 
+    @property
+    def login(self):
+        return LoginItem(self.root, self.prefix + ".session")
+
     def agent(self, label):
         return self.home / "Library/LaunchAgents" / (label + ".plist")
 
@@ -119,7 +124,7 @@ def check(cfg):
         "· Codex",
         "开启" if cfg.codex_enabled else "关闭",
     )
-    if version == "0.9.9":
+    if version in ("0.9.9", "0.9.10"):
         print("此版本已验证隔离安装和本机语音。桌面选片等行为请单独确认。")
     elif version != "0.9.7":
         print("当前版本尚未验证，请先做隔离测试。")
@@ -474,6 +479,7 @@ def uninstall(layout, activate):
     # A later switch to a different custom service is a user change, not ours to undo.
     new = restored(prior, current, url) if current.get("customBaseUrl") == url else current
     if activate:
+        layout.login.disable()
         stop(layout, layout.labels)
     if current != new:
         if meta["had_preferences"] and new == prior:
@@ -522,7 +528,18 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=["check", "preview", "install", "configure", "doctor", "usage", "uninstall"]
+        "action",
+        choices=[
+            "check",
+            "preview",
+            "install",
+            "configure",
+            "doctor",
+            "usage",
+            "autostart-on",
+            "autostart-off",
+            "uninstall",
+        ],
     )
     parser.add_argument("--config", type=Path, help="本地配置文件，支持部分覆盖")
     parser.add_argument("--out", type=Path, help="preview 用的全新隔离目录")
@@ -533,7 +550,11 @@ def main():
         return usage(home)
     if sys.platform != "darwin" or os.getuid() == 0:
         parser.error("请在 Mac 上用普通登录用户运行")
-    if action == "doctor":
+    if action == "autostart-off":
+        home.login.disable()
+        print("已关闭登录自启和语音自动连接。当前 Opensky 保持原状。")
+        return
+    if action in ("doctor", "autostart-on"):
         owned(home)
         check(read_config(home.root / "runtime.json"))
         validate_launcher(home)
@@ -548,6 +569,15 @@ def main():
         if not all(map(registered, home.labels)):
             raise RuntimeError("服务未注册")
         health(home)
+        if action == "autostart-on":
+            home.login.enable(SOURCE / "OpenskySession.swift")
+            print("已启用登录自启和语音自动连接。手动退出后不会自动拉起。")
+        status = home.login.status()
+        print("登录与语音自动连接", status)
+        if status == "stopped":
+            raise RuntimeError("登录服务没有运行，请检查系统设置中的登录项，或重新运行 autostart-on")
+        if status in ("missing", "different", "unknown", "multiple", "inactive"):
+            raise RuntimeError("未确认当前进程使用此安装的语音端口。请核对服务设置并退出后重新打开。")
         if using_bundled_speech():
             raise RuntimeError(
                 "两个本机服务可用，但正在运行的 Opensky 使用了自带语音。"

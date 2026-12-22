@@ -65,6 +65,14 @@
 
 子进程指定 `gpt-6.1-terra`、低推理强度、临时会话和只读沙箱。它不改写全局 Codex 配置。登录类型、参数、模型不兼容时停止，不会自动降级到 API Key 或更换模型。模型名单和计费随账户与时间变化。不要用一条请求的 token 数推算全部订阅时长。
 
+## 登录自启和语音自动连接
+
+默认只安装两个按需启动的本机服务。`manage.py autostart-on` 会额外编译 [OpenskySession](../src/OpenskySession.swift)，向当前用户注册 `~/Library/LaunchAgents/local.opensky.zh.session.plist`。首次启用或登录时，如果 Opensky 没运行，就通过原版的 `--login` 参数在菜单栏启动。选择哪种语音模型仍取决于 `speech_engine`。
+
+辅助程序订阅 macOS 的应用启动通知。只处理配置路径与应用标识均匹配的 Opensky，在内存里核对该进程是否收到了本机语音端口，不保存进程环境。它不修改全局环境、原版安装包或系统权限，不使用麦克风或屏幕。只有在检测到刚启动的原版缺少端口时，才请求正常退出并重开一次。已有其他端口、无法确认连接、原版拒绝退出或当前提供方已改变时，自动修复会停止。原版若改变了对语音端口或启动参数的支持，需要重新核对兼容性。
+
+`manage.py doctor` 的 `attached` 表示进程已接上当前端口，`closed` 表示应用尚未运行，`off` 表示未启用自启，`stopped` 表示登录服务已停止。启用前就已长时间运行的进程不会被自动关闭，必要时从菜单退出再打开一次。`manage.py autostart-off` 和正常卸载都会移除该登录服务。仅退出 Opensky 会让它一直关闭到下次登录或主动打开。
+
 ## 文件、权限与数据
 
 - `~/Applications/Opensky 中文启动器.app` 由本机 Swift 编译并临时签名。Swift 启动器完成一次任务便退出。启动器的辅助功能分支限于两个指定应用的搜索、选片与退出抖音播放器。系统授权本身范围更广，源码见 [VideoAccess.swift](../src/VideoAccess.swift)。
